@@ -1,0 +1,638 @@
+# ==============================================================================
+# CONFIGURATION DES SCÉNARIOS DE SIMULATION — RANSOMWARE BEHAVIOR DETECTION
+# ==============================================================================
+# Total : 40 scénarios
+# - 15 Normaux (normal)
+# - 10 Traitements par lots légitimes (batch_legit)
+# - 5 Ambigus (ambiguous)
+# - 10 Ransomware-like (ransomware_like)
+#
+# Paramètres de simulation :
+# - id: identifiant unique du scénario (SCN_xxx)
+# - name: libellé lisible
+# - activity_type: normal | batch_legit | ambiguous | ransomware_like
+# - target_label: 0 (bénin) ou 1 (suspect)
+# - process_name: nom du processus simulé
+# - duration_seconds: durée temporelle totale de la session simulée
+# - files_count: nombre approximatif de fichiers manipulés
+# - events_per_second_range: cadence d'événements [min, max]
+# - write_ops_range: volume d'opérations d'écriture par événement [min, max]
+# - event_types_prob: distribution [file_create, file_write, file_rename, file_delete]
+# - extension_change_rate: probabilité qu'un événement modifie l'extension
+# - source_extensions: extensions initiales des fichiers
+# - target_extensions: extensions finales résultantes
+# ==============================================================================
+
+version: "1.0"
+scenarios:
+  # ----------------------------------------------------------------------------
+  # 1. SCÉNARIOS NORMAUX (15 scénarios : cadence humaine, modifications ciblées)
+  # ----------------------------------------------------------------------------
+  - id: "SCN_NORM_001"
+    name: "Édition bureautique Word"
+    description: "Utilisateur rédigeant un rapport, sauvegardes automatiques espacées."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "winword.exe"
+    duration_seconds: 120
+    files_count: 3
+    events_per_second_range: [0.1, 0.4]
+    write_ops_range: [1, 3]
+    event_types_prob: [0.1, 0.8, 0.1, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".docx", ".tmp"]
+    target_extensions: [".docx", ".tmp"]
+
+  - id: "SCN_NORM_002"
+    name: "Consultation et annotation de PDF"
+    description: "Lecture de documentation technique et ajout d'annotations."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "acrobat.exe"
+    duration_seconds: 90
+    files_count: 2
+    events_per_second_range: [0.1, 0.3]
+    write_ops_range: [1, 2]
+    event_types_prob: [0.05, 0.9, 0.05, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".pdf"]
+    target_extensions: [".pdf"]
+
+  - id: "SCN_NORM_003"
+    name: "Développement Python sous VSCode"
+    description: "Édition de code source, exécution de scripts et création de fichiers .py."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "code.exe"
+    duration_seconds: 100
+    files_count: 6
+    events_per_second_range: [0.2, 0.8]
+    write_ops_range: [1, 4]
+    event_types_prob: [0.2, 0.7, 0.05, 0.05]
+    extension_change_rate: 0.0
+    source_extensions: [".py", ".json", ".log"]
+    target_extensions: [".py", ".json", ".log"]
+
+  - id: "SCN_NORM_004"
+    name: "Navigation Web Firefox (Mise en cache)"
+    description: "Écritures de fichiers temporaires de cache de navigation."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "firefox.exe"
+    duration_seconds: 60
+    files_count: 8
+    events_per_second_range: [0.3, 0.9]
+    write_ops_range: [1, 5]
+    event_types_prob: [0.4, 0.4, 0.0, 0.2]
+    extension_change_rate: 0.0
+    source_extensions: [".cache", ".sqlite", ".tmp"]
+    target_extensions: [".cache", ".sqlite", ".tmp"]
+
+  - id: "SCN_NORM_005"
+    name: "Tableur Excel financier"
+    description: "Modification de formules et enregistrement périodique."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "excel.exe"
+    duration_seconds: 80
+    files_count: 2
+    events_per_second_range: [0.1, 0.5]
+    write_ops_range: [1, 4]
+    event_types_prob: [0.1, 0.85, 0.05, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".xlsx", ".csv"]
+    target_extensions: [".xlsx", ".csv"]
+
+  - id: "SCN_NORM_006"
+    name: "Présentation PowerPoint"
+    description: "Édition de diapositives avec insertion d'images."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "powerpnt.exe"
+    duration_seconds: 70
+    files_count: 3
+    events_per_second_range: [0.1, 0.4]
+    write_ops_range: [1, 3]
+    event_types_prob: [0.1, 0.85, 0.05, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".pptx"]
+    target_extensions: [".pptx"]
+
+  - id: "SCN_NORM_007"
+    name: "Édition de texte Bloc-Notes"
+    description: "Prise de notes simple et directe sur fichier texte."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "notepad.exe"
+    duration_seconds: 50
+    files_count: 1
+    events_per_second_range: [0.05, 0.2]
+    write_ops_range: [1, 2]
+    event_types_prob: [0.1, 0.9, 0.0, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".txt"]
+    target_extensions: [".txt"]
+
+  - id: "SCN_NORM_008"
+    name: "Lecture multimédia VLC"
+    description: "Mise à jour de listes de lecture et fichiers d'indexation locale."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "vlc.exe"
+    duration_seconds: 60
+    files_count: 2
+    events_per_second_range: [0.1, 0.3]
+    write_ops_range: [1, 2]
+    event_types_prob: [0.1, 0.8, 0.1, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".m3u", ".conf"]
+    target_extensions: [".m3u", ".conf"]
+
+  - id: "SCN_NORM_009"
+    name: "Client de messagerie Thunderbird"
+    description: "Téléchargement d'e-mails et indexation locale des dossiers."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "thunderbird.exe"
+    duration_seconds: 75
+    files_count: 5
+    events_per_second_range: [0.2, 0.6]
+    write_ops_range: [1, 3]
+    event_types_prob: [0.3, 0.6, 0.0, 0.1]
+    extension_change_rate: 0.0
+    source_extensions: [".msf", ".sqlite"]
+    target_extensions: [".msf", ".sqlite"]
+
+  - id: "SCN_NORM_010"
+    name: "Consultation de logs système"
+    description: "Ouverture et consultation en lecture seule de fichiers journaux."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "mmc.exe"
+    duration_seconds: 40
+    files_count: 2
+    events_per_second_range: [0.1, 0.2]
+    write_ops_range: [1, 1]
+    event_types_prob: [0.0, 1.0, 0.0, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".evtx", ".log"]
+    target_extensions: [".evtx", ".log"]
+
+  - id: "SCN_NORM_011"
+    name: "Retouche photo légère GIMP"
+    description: "Modification d'une image et export ponctuel."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "gimp.exe"
+    duration_seconds: 90
+    files_count: 2
+    events_per_second_range: [0.1, 0.5]
+    write_ops_range: [2, 6]
+    event_types_prob: [0.2, 0.7, 0.1, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".xcf", ".png"]
+    target_extensions: [".xcf", ".png"]
+
+  - id: "SCN_NORM_012"
+    name: "Contrôle de version Git Commit"
+    description: "Ajout et validation de 4 fichiers modifiés dans un dépôt local."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "git.exe"
+    duration_seconds: 30
+    files_count: 4
+    events_per_second_range: [0.4, 1.0]
+    write_ops_range: [1, 4]
+    event_types_prob: [0.3, 0.6, 0.0, 0.1]
+    extension_change_rate: 0.0
+    source_extensions: [".py", ".md", ".pack"]
+    target_extensions: [".py", ".md", ".pack"]
+
+  - id: "SCN_NORM_013"
+    name: "Explorateur de fichiers Windows"
+    description: "Organisation de répertoires, création d'un dossier et déplacement de documents."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "explorer.exe"
+    duration_seconds: 50
+    files_count: 5
+    events_per_second_range: [0.2, 0.5]
+    write_ops_range: [1, 2]
+    event_types_prob: [0.2, 0.3, 0.4, 0.1]
+    extension_change_rate: 0.0
+    source_extensions: [".pdf", ".docx"]
+    target_extensions: [".pdf", ".docx"]
+
+  - id: "SCN_NORM_014"
+    name: "Terminal PowerShell interactif"
+    description: "Exécution de commandes d'administration et génération d'un rapport texte."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "powershell.exe"
+    duration_seconds: 45
+    files_count: 2
+    events_per_second_range: [0.1, 0.4]
+    write_ops_range: [1, 3]
+    event_types_prob: [0.2, 0.7, 0.0, 0.1]
+    extension_change_rate: 0.0
+    source_extensions: [".txt", ".log"]
+    target_extensions: [".txt", ".log"]
+
+  - id: "SCN_NORM_015"
+    name: "Édition de fichier de configuration"
+    description: "Modification d'un fichier .yaml par un administrateur."
+    activity_type: "normal"
+    target_label: 0
+    process_name: "notepad++.exe"
+    duration_seconds: 40
+    files_count: 1
+    events_per_second_range: [0.1, 0.3]
+    write_ops_range: [1, 2]
+    event_types_prob: [0.1, 0.9, 0.0, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".yaml", ".bak"]
+    target_extensions: [".yaml", ".bak"]
+
+  # ----------------------------------------------------------------------------
+  # 2. TRAITEMENTS PAR LOTS LÉGITIMES (10 scénarios : débit élevé SANS ext suspectes)
+  # ----------------------------------------------------------------------------
+  - id: "SCN_BATCH_001"
+    name: "Compression d'archive 7-Zip"
+    description: "Archivage de nombreux fichiers bureautiques dans une archive .zip."
+    activity_type: "batch_legit"
+    target_label: 0
+    process_name: "7z.exe"
+    duration_seconds: 60
+    files_count: 50
+    events_per_second_range: [4.0, 8.0]
+    write_ops_range: [3, 10]
+    event_types_prob: [0.1, 0.9, 0.0, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".docx", ".pdf", ".txt"]
+    target_extensions: [".docx", ".pdf", ".txt", ".zip"]
+
+  - id: "SCN_BATCH_002"
+    name: "Sauvegarde locale Agent Veeam"
+    description: "Génération d'un fichier de sauvegarde complet à fort débit d'écriture."
+    activity_type: "batch_legit"
+    target_label: 0
+    process_name: "backup_agent.exe"
+    duration_seconds: 80
+    files_count: 60
+    events_per_second_range: [5.0, 10.0]
+    write_ops_range: [8, 20]
+    event_types_prob: [0.05, 0.95, 0.0, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".vbk", ".vbi"]
+    target_extensions: [".vbk", ".vbi"]
+
+  - id: "SCN_BATCH_003"
+    name: "Conversion d'images par lots (ImageMagick)"
+    description: "Transformation systématique de fichiers .png en .jpg légitimes."
+    activity_type: "batch_legit"
+    target_label: 0
+    process_name: "magick.exe"
+    duration_seconds: 50
+    files_count: 40
+    events_per_second_range: [3.0, 7.0]
+    write_ops_range: [2, 6]
+    event_types_prob: [0.5, 0.5, 0.0, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".png"]
+    target_extensions: [".jpg"]
+
+  - id: "SCN_BATCH_004"
+    name: "Installation de paquets NPM"
+    description: "Création massive de petits fichiers JavaScript dans node_modules."
+    activity_type: "batch_legit"
+    target_label: 0
+    process_name: "npm.exe"
+    duration_seconds: 70
+    files_count: 120
+    events_per_second_range: [6.0, 14.0]
+    write_ops_range: [1, 4]
+    event_types_prob: [0.6, 0.35, 0.0, 0.05]
+    extension_change_rate: 0.0
+    source_extensions: [".js", ".json", ".md"]
+    target_extensions: [".js", ".json", ".md"]
+
+  - id: "SCN_BATCH_005"
+    name: "Compilation logicielle GCC / C++"
+    description: "Production de nombreux fichiers objets (.o) temporaires puis liaison."
+    activity_type: "batch_legit"
+    target_label: 0
+    process_name: "gcc.exe"
+    duration_seconds: 50
+    files_count: 45
+    events_per_second_range: [3.0, 8.0]
+    write_ops_range: [2, 8]
+    event_types_prob: [0.4, 0.5, 0.05, 0.05]
+    extension_change_rate: 0.0
+    source_extensions: [".cpp", ".h"]
+    target_extensions: [".o", ".exe"]
+
+  - id: "SCN_BATCH_006"
+    name: "Maintenance base de données SQLite (VACUUM)"
+    description: "Réécriture complète d'un gros fichier de base de données."
+    activity_type: "batch_legit"
+    target_label: 0
+    process_name: "sqlite3.exe"
+    duration_seconds: 40
+    files_count: 2
+    events_per_second_range: [5.0, 12.0]
+    write_ops_range: [10, 30]
+    event_types_prob: [0.05, 0.9, 0.05, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".db", ".db-wal"]
+    target_extensions: [".db", ".db-wal"]
+
+  - id: "SCN_BATCH_007"
+    name: "Transcodage audio batch (FFmpeg)"
+    description: "Exportation de pistes musicales .wav vers .mp3 à débit constant."
+    activity_type: "batch_legit"
+    target_label: 0
+    process_name: "ffmpeg.exe"
+    duration_seconds: 60
+    files_count: 20
+    events_per_second_range: [2.0, 5.0]
+    write_ops_range: [5, 15]
+    event_types_prob: [0.2, 0.8, 0.0, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".wav"]
+    target_extensions: [".mp3"]
+
+  - id: "SCN_BATCH_008"
+    name: "Rotation et compression de logs"
+    description: "Renommage de logs actifs et compression des archives .gz."
+    activity_type: "batch_legit"
+    target_label: 0
+    process_name: "logrotate.exe"
+    duration_seconds: 30
+    files_count: 15
+    events_per_second_range: [2.0, 4.0]
+    write_ops_range: [3, 8]
+    event_types_prob: [0.2, 0.4, 0.3, 0.1]
+    extension_change_rate: 0.3
+    source_extensions: [".log"]
+    target_extensions: [".log.1", ".log.gz"]
+
+  - id: "SCN_BATCH_009"
+    name: "Clonage récursif de dépôt Git volumineux"
+    description: "Écriture continue de packs d'objets et de fichiers de code."
+    activity_type: "batch_legit"
+    target_label: 0
+    process_name: "git.exe"
+    duration_seconds: 70
+    files_count: 90
+    events_per_second_range: [4.0, 9.0]
+    write_ops_range: [2, 6]
+    event_types_prob: [0.5, 0.5, 0.0, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".c", ".h", ".txt"]
+    target_extensions: [".c", ".h", ".txt"]
+
+  - id: "SCN_BATCH_010"
+    name: "Mise à jour d'application via installeur"
+    description: "Remplacement en bloc de bibliothèques dynamiques .dll."
+    activity_type: "batch_legit"
+    target_label: 0
+    process_name: "setup.exe"
+    duration_seconds: 50
+    files_count: 35
+    events_per_second_range: [3.0, 6.0]
+    write_ops_range: [4, 10]
+    event_types_prob: [0.3, 0.5, 0.1, 0.1]
+    extension_change_rate: 0.0
+    source_extensions: [".dll", ".exe", ".manifest"]
+    target_extensions: [".dll", ".exe", ".manifest"]
+
+  # ----------------------------------------------------------------------------
+  # 3. SCÉNARIOS AMBIGUS (5 scénarios : comportement atypique nécessitant enquête)
+  # ----------------------------------------------------------------------------
+  - id: "SCN_AMB_001"
+    name: "Chiffrement de volume BitLocker administratif"
+    description: "Chiffrement légitime mais massif de données par l'administrateur système."
+    activity_type: "ambiguous"
+    target_label: 0
+    process_name: "bitlocker.exe"
+    duration_seconds: 90
+    files_count: 80
+    events_per_second_range: [6.0, 12.0]
+    write_ops_range: [15, 40]
+    event_types_prob: [0.0, 1.0, 0.0, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".bin", ".dat", ".raw"]
+    target_extensions: [".bin", ".dat", ".raw"]
+
+  - id: "SCN_AMB_002"
+    name: "Utilitaire de renommage par lots (Bulk Rename)"
+    description: "Renommage massif de documents pour standardisation de nomenclature."
+    activity_type: "ambiguous"
+    target_label: 0
+    process_name: "bulkrename.exe"
+    duration_seconds: 40
+    files_count: 50
+    events_per_second_range: [4.0, 8.0]
+    write_ops_range: [1, 2]
+    event_types_prob: [0.0, 0.1, 0.9, 0.0]
+    extension_change_rate: 0.7
+    source_extensions: [".jpeg", ".htm"]
+    target_extensions: [".jpg", ".html"]
+
+  - id: "SCN_AMB_003"
+    name: "Synchronisation Cloud OneDrive post-restauration"
+    description: "Téléchargement et mise à jour rapide de répertoires entiers."
+    activity_type: "ambiguous"
+    target_label: 0
+    process_name: "onedrive.exe"
+    duration_seconds: 80
+    files_count: 70
+    events_per_second_range: [3.0, 7.0]
+    write_ops_range: [3, 9]
+    event_types_prob: [0.4, 0.5, 0.05, 0.05]
+    extension_change_rate: 0.05
+    source_extensions: [".docx", ".xlsx", ".pdf"]
+    target_extensions: [".docx", ".xlsx", ".pdf"]
+
+  - id: "SCN_AMB_004"
+    name: "Script de nettoyage agressif de fichiers temporaires"
+    description: "Suppression récursive ultra-rapide de caches et temporaires."
+    activity_type: "ambiguous"
+    target_label: 0
+    process_name: "cleaner.exe"
+    duration_seconds: 35
+    files_count: 60
+    events_per_second_range: [5.0, 10.0]
+    write_ops_range: [1, 2]
+    event_types_prob: [0.0, 0.1, 0.0, 0.9]
+    extension_change_rate: 0.0
+    source_extensions: [".tmp", ".bak", ".old"]
+    target_extensions: [".tmp", ".bak", ".old"]
+
+  - id: "SCN_AMB_005"
+    name: "Outil d'obfuscation et de protection binaire"
+    description: "Écriture de binaires chiffrés avec renommage en extensions protégées."
+    activity_type: "ambiguous"
+    target_label: 1
+    process_name: "protect_tool.exe"
+    duration_seconds: 45
+    files_count: 25
+    events_per_second_range: [3.0, 6.0]
+    write_ops_range: [5, 12]
+    event_types_prob: [0.1, 0.5, 0.4, 0.0]
+    extension_change_rate: 0.6
+    source_extensions: [".dll", ".exe"]
+    target_extensions: [".protected", ".bin"]
+
+  # ----------------------------------------------------------------------------
+  # 4. SCÉNARIOS RANSOMWARE-LIKE (10 scénarios : malveillants simulés)
+  # ----------------------------------------------------------------------------
+  - id: "SCN_RW_001"
+    name: "Ransomware rapide et bruyant (.locked)"
+    description: "Chiffrement massif et renommage systématique immédiat de tous les fichiers."
+    activity_type: "ransomware_like"
+    target_label: 1
+    process_name: "crypt_svchost.exe"
+    duration_seconds: 70
+    files_count: 100
+    events_per_second_range: [8.0, 18.0]
+    write_ops_range: [8, 25]
+    event_types_prob: [0.05, 0.45, 0.5, 0.0]
+    extension_change_rate: 0.95
+    source_extensions: [".docx", ".pdf", ".xlsx", ".txt"]
+    target_extensions: [".locked"]
+
+  - id: "SCN_RW_002"
+    name: "Ransomware agressif multi-extensions (.crypto)"
+    description: "Chiffrement à très haute cadence avec surcharge d'écritures I/O."
+    activity_type: "ransomware_like"
+    target_label: 1
+    process_name: "payload_update.exe"
+    duration_seconds: 60
+    files_count: 90
+    events_per_second_range: [9.0, 20.0]
+    write_ops_range: [10, 30]
+    event_types_prob: [0.05, 0.45, 0.5, 0.0]
+    extension_change_rate: 0.9
+    source_extensions: [".docx", ".pptx", ".jpg", ".csv"]
+    target_extensions: [".crypto"]
+
+  - id: "SCN_RW_003"
+    name: "Émulation comportementale WannaCry (.wnry)"
+    description: "Attaque rapide ciblant documents et bases de données avec extension .wnry."
+    activity_type: "ransomware_like"
+    target_label: 1
+    process_name: "tasksche.exe"
+    duration_seconds: 65
+    files_count: 85
+    events_per_second_range: [7.0, 15.0]
+    write_ops_range: [8, 22]
+    event_types_prob: [0.1, 0.45, 0.45, 0.0]
+    extension_change_rate: 0.85
+    source_extensions: [".docx", ".pdf", ".db", ".zip"]
+    target_extensions: [".wnry"]
+
+  - id: "SCN_RW_004"
+    name: "Ransomware furtif Low & Slow (.enc)"
+    description: "Chiffrement lent conçu pour échapper aux fenêtres courtes de détection."
+    activity_type: "ransomware_like"
+    target_label: 1
+    process_name: "agent_monitor.exe"
+    duration_seconds: 180
+    files_count: 20
+    events_per_second_range: [0.3, 0.8]
+    write_ops_range: [4, 10]
+    event_types_prob: [0.05, 0.5, 0.45, 0.0]
+    extension_change_rate: 0.75
+    source_extensions: [".docx", ".xlsx"]
+    target_extensions: [".enc"]
+
+  - id: "SCN_RW_005"
+    name: "Ransomware discret temporisé (.dark)"
+    description: "Attaque lente espaçant chaque chiffrement de plusieurs secondes."
+    activity_type: "ransomware_like"
+    target_label: 1
+    process_name: "spoolsv_fake.exe"
+    duration_seconds: 160
+    files_count: 18
+    events_per_second_range: [0.2, 0.6]
+    write_ops_range: [5, 12]
+    event_types_prob: [0.05, 0.5, 0.45, 0.0]
+    extension_change_rate: 0.8
+    source_extensions: [".pdf", ".txt"]
+    target_extensions: [".dark"]
+
+  - id: "SCN_RW_006"
+    name: "Ransomware in-place sans renommage"
+    description: "Chiffrement direct dans le fichier d'origine sans modification d'extension."
+    activity_type: "ransomware_like"
+    target_label: 1
+    process_name: "inplace_crypt.exe"
+    duration_seconds: 80
+    files_count: 80
+    events_per_second_range: [6.0, 14.0]
+    write_ops_range: [12, 35]
+    event_types_prob: [0.0, 1.0, 0.0, 0.0]
+    extension_change_rate: 0.0
+    source_extensions: [".docx", ".xlsx", ".pdf"]
+    target_extensions: [".docx", ".xlsx", ".pdf"]
+
+  - id: "SCN_RW_007"
+    name: "Ransomware destructeur avec suppression de sauvegardes"
+    description: "Chiffrement des documents et suppression active des copies de sauvegarde."
+    activity_type: "ransomware_like"
+    target_label: 1
+    process_name: "vss_killer.exe"
+    duration_seconds: 60
+    files_count: 65
+    events_per_second_range: [6.0, 12.0]
+    write_ops_range: [8, 20]
+    event_types_prob: [0.05, 0.4, 0.35, 0.2]
+    extension_change_rate: 0.85
+    source_extensions: [".docx", ".pdf", ".bak"]
+    target_extensions: [".dead"]
+
+  - id: "SCN_RW_008"
+    name: "Ransomware ciblant les formats Office"
+    description: "Balayage ciblé exclusif de documents bureautiques (.docx, .xlsx, .pptx)."
+    activity_type: "ransomware_like"
+    target_label: 1
+    process_name: "office_patch.exe"
+    duration_seconds: 70
+    files_count: 75
+    events_per_second_range: [5.0, 11.0]
+    write_ops_range: [6, 18]
+    event_types_prob: [0.05, 0.5, 0.45, 0.0]
+    extension_change_rate: 0.95
+    source_extensions: [".docx", ".xlsx", ".pptx"]
+    target_extensions: [".lockoffice"]
+
+  - id: "SCN_RW_009"
+    name: "Ransomware à chiffrement intermittent"
+    description: "Chiffrement d'une portion seulement de chaque fichier pour réduire l'I/O."
+    activity_type: "ransomware_like"
+    target_label: 1
+    process_name: "intermittent_lock.exe"
+    duration_seconds: 75
+    files_count: 70
+    events_per_second_range: [4.0, 9.0]
+    write_ops_range: [4, 10]
+    event_types_prob: [0.05, 0.5, 0.45, 0.0]
+    extension_change_rate: 0.9
+    source_extensions: [".docx", ".pdf", ".sql"]
+    target_extensions: [".partlock"]
+
+  - id: "SCN_RW_010"
+    name: "Ransomware en rafale multi-threadée (Burst)"
+    description: "Pics brutaux d'écritures suivis de renommages massifs en rafales."
+    activity_type: "ransomware_like"
+    target_label: 1
+    process_name: "burst_locker.exe"
+    duration_seconds: 55
+    files_count: 95
+    events_per_second_range: [10.0, 22.0]
+    write_ops_range: [10, 30]
+    event_types_prob: [0.05, 0.45, 0.5, 0.0]
+    extension_change_rate: 0.95
+    source_extensions: [".docx", ".xlsx", ".jpg", ".pdf"]
+    target_extensions: [".crypted"]
